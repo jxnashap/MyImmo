@@ -508,11 +508,11 @@ tr:hover td { background: rgba(255,255,255,0.02); }
     <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
     <div class="nav-item" onclick="showPage('immobilien',this)"><span class="icon">🏠</span> Immobilien</div>
     <div class="nav-item" onclick="showPage('einnahmen',this)"><span class="icon">💰</span> Einnahmen</div>
+    <div class="nav-item" onclick="showPage('mieter',this)"><span class="icon">👤</span> Mieter</div>
     <div class="nav-item" onclick="showPage('kosten',this)"><span class="icon">📋</span> Kosten & Ausgaben</div>
     <div class="nav-item" onclick="showPage('verbrauch',this)"><span class="icon">⚡</span> Verbrauch</div>
     <div class="nav-item" onclick="showPage('kredite',this)"><span class="icon">🏦</span> Kredite</div>
-    <div class="nav-item" onclick="showPage('dokumente',this)"><span class="icon">📁</span> Dokumente</div>
-    <div class="nav-item" onclick="showPage('mieter',this)"><span class="icon">👤</span> Mieter</div>
+    <div class="nav-item" onclick="showPage('dokumente',this)"><span class="icon">📁</span> Notizen</div>
     <div class="nav-item" onclick="showPage('jahresbericht',this)"><span class="icon">📊</span> Jahresbericht</div>
   </div>
   <div class="sidebar-section">
@@ -535,7 +535,10 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 <div class="page active fade-up" id="page-dashboard">
   <div class="topbar">
     <div><div class="topbar-title">Dashboard</div><div class="topbar-sub">Portfolio-Übersicht</div></div>
-    <button class="btn btn-gold" onclick="openForm('property')">＋ Immobilie</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" onclick="openTerminkalender()">📅 Terminkalender</button>
+      <button class="btn btn-gold" onclick="openForm('property')">＋ Immobilie</button>
+    </div>
   </div>
   <div id="dash-refinanz-warn" style="display:none;margin-bottom:16px;"></div>
   <div class="grid-4 mb-20">
@@ -543,6 +546,10 @@ tr:hover td { background: rgba(255,255,255,0.02); }
     <div class="kpi-card"><div class="kpi-label">Einnahmen / Mo.</div><div class="kpi-value" id="kpi-einnahmen">€ 0</div><div class="kpi-sub">Kaltmiete gesamt</div></div>
     <div class="kpi-card"><div class="kpi-label">Kosten / Mo.</div><div class="kpi-value" id="kpi-kosten">€ 0</div><div class="kpi-sub">Kredit + laufend</div></div>
     <div class="kpi-card"><div class="kpi-label">Cashflow / Mo.</div><div class="kpi-value" id="kpi-cashflow">€ 0</div><div class="kpi-sub"><span class="badge" id="kpi-cashflow-badge">–</span></div></div>
+  </div>
+  <div class="section mb-20">
+    <div class="section-header"><h3>📈 Portfolio-Entwicklung</h3></div>
+    <div class="section-body" id="dash-portfolio-chart"><div class="empty"><div class="empty-icon">📈</div><p>Noch keine Daten</p></div></div>
   </div>
   <div class="grid-2 mb-20">
     <div class="section">
@@ -635,7 +642,7 @@ tr:hover td { background: rgba(255,255,255,0.02); }
     </div>
     <div class="section">
       <div class="section-header">
-        <h3>📁 Dokumente</h3>
+        <h3>📁 Notizen</h3>
         <button class="btn btn-ghost" onclick="openForm('notiz')" style="font-size:11px;">＋ Hinzufügen</button>
       </div>
       <div class="section-body" id="detail-notizen"></div>
@@ -697,16 +704,16 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 <!-- DOKUMENTE -->
 <div class="page fade-up" id="page-dokumente">
   <div class="topbar">
-    <div><div class="topbar-title">Dokumente</div><div class="topbar-sub">Wichtige Infos und Merkzettel</div></div>
+    <div><div class="topbar-title">Notizen</div><div class="topbar-sub">Wichtige Infos und Merkzettel</div></div>
     <button class="btn btn-gold" onclick="openForm('notiz')">＋ Datei</button>
   </div>
   <!-- Suchleiste -->
   <div style="margin-bottom:16px;position:relative;">
     <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;">🔍</span>
-    <input type="text" id="notizen-search" placeholder="Dokument suchen…" oninput="renderNotizen()"
+    <input type="text" id="notizen-search" placeholder="Notiz suchen…" oninput="renderNotizen()"
       style="width:100%;padding:10px 12px 10px 38px;background:var(--bg3);border:1px solid var(--line2);border-radius:8px;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;outline:none;box-sizing:border-box;">
   </div>
-  <div class="prop-grid" id="notizen-grid"><div class="empty" style="grid-column:1/-1"><div class="empty-icon">📁</div><h4>Noch keine Dokumente</h4></div></div>
+  <div class="prop-grid" id="notizen-grid"><div class="empty" style="grid-column:1/-1"><div class="empty-icon">📁</div><h4>Noch keine Notizen</h4></div></div>
 </div>
 
 <!-- JAHRESBERICHT -->
@@ -1191,7 +1198,7 @@ tr:hover td { background: rgba(255,255,255,0.02); }
 
 <!-- Notiz Form -->
 <div class="form-overlay" id="form-notiz"><div class="form-box" style="width:560px;">
-  <h3>📁 Dokument hinzufügen</h3><p>Notizen, Dokumente oder Dateien speichern.</p>
+  <h3>📁 Notiz hinzufügen</h3><p>Notizen, Dokumente oder Dateien speichern.</p>
   <div class="form-row"><div class="form-group"><label>Titel *</label><input type="text" id="n-titel" placeholder="z.B. Mietvertrag 2024"></div><div class="form-group"><label>Immobilie</label><select id="n-prop"></select></div></div>
   <div class="form-row single"><div class="form-group"><label>Kategorie</label><select id="n-kat"><option>Allgemein</option><option>Mietvertrag</option><option>Versicherung</option><option>Handwerker</option><option>Steuer</option><option>Aufgabe</option></select></div></div>
   <div class="form-row single"><div class="form-group"><label>Notiz / Beschreibung</label><textarea id="n-inhalt" rows="3" placeholder="Beschreibung, wichtige Daten, To-Dos..." style="resize:vertical;"></textarea></div></div>
@@ -1645,13 +1652,25 @@ Funktioniert mit ImmoScout24, Immowelt, eBay Kleinanzeigen, Makler-Websites u.v.
 
 <!-- NOTIZ BEARBEITEN -->
 <div class="form-overlay" id="form-edit-notiz"><div class="form-box">
-  <h3>✏️ Dokument bearbeiten</h3>
+  <h3>✏️ Notiz bearbeiten</h3>
   <input type="hidden" id="en-id">
   <div class="form-row"><div class="form-group"><label>Titel</label><input type="text" id="en-titel"></div><div class="form-group"><label>Kategorie</label><select id="en-kat"><option>Allgemein</option><option>Mietvertrag</option><option>Versicherung</option><option>Handwerker</option><option>Steuer</option><option>Aufgabe</option></select></div></div>
   <div class="form-row single"><div class="form-group"><label>Immobilie</label><select id="en-prop"></select></div></div>
   <div class="form-row single"><div class="form-group"><label>Inhalt</label><textarea id="en-inhalt" rows="4" style="resize:vertical;background:var(--bg3);border:1px solid var(--line2);border-radius:7px;padding:8px 11px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;outline:none;width:100%;box-sizing:border-box;"></textarea></div></div>
   <div class="form-actions"><button class="btn btn-ghost" onclick="closeForm('edit-notiz')">Abbrechen</button><button class="btn btn-gold" onclick="saveEditNotiz()">Speichern</button></div>
 </div></div>
+
+<!-- TERMINKALENDER OVERLAY -->
+<div class="form-overlay" id="overlay-terminkalender">
+  <div class="form-box" style="width:520px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <h3>📅 Terminkalender</h3>
+      <button class="btn btn-ghost" onclick="closeOverlay('overlay-terminkalender')" style="font-size:13px;">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Anstehende Termine aus deinen Finanzierungen.</p>
+    <div id="termin-liste"></div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -2077,7 +2096,7 @@ function deleteNotizFromDetail() {
   deleteItem('notizen', _currentNotizId);
   closeOverlay('overlay-notiz-detail');
   renderNotizen();
-  toast('🗑 Dokument gelöscht');
+  toast('🗑 Notiz gelöscht');
 }
 
 function openEditNotiz() {
@@ -2107,7 +2126,7 @@ function saveEditNotiz() {
   closeForm('edit-notiz');
   openNotizDetail(id);
   renderNotizen();
-  toast('✅ Dokument aktualisiert');
+  toast('✅ Notiz aktualisiert');
 }
 
 // ====== KOSTEN MODUS ======
@@ -2270,7 +2289,7 @@ function saveNotiz(){
   };
   data.notizen.push(item); saveItem('notizen',item);
   closeForm('notiz');renderNotizen();_refreshDetailIfOpen();
-  toast('✅ Dokument gespeichert' + (_notizFile ? ` · ${_notizFile.name}` : ''));
+  toast('✅ Notiz gespeichert' + (_notizFile ? ` · ${_notizFile.name}` : ''));
   // Reset
   notizClearFile();
   document.getElementById('n-inhalt').value='';
@@ -2647,6 +2666,87 @@ function renderDashboard() {
   const tEl=document.getElementById('dash-trans');
   if(all.length>0){tEl.innerHTML=`<table><thead><tr><th>Datum</th><th>Immobilie</th><th>Art</th><th>Beschreibung</th><th>Betrag</th></tr></thead><tbody>${all.map(t=>{const prop=data.properties.find(p=>p.id==t.prop);return`<tr><td>${fmtDate(t.datum)}</td><td>${prop?prop.name:'–'}</td><td><span class="badge ${t.typ==='einnahme'?'badge-green':'badge-red'}">${t.typ==='einnahme'?'Einnahme':'Ausgabe'}</span></td><td style="color:var(--muted)">${t.desc||t.kat}</td><td style="font-weight:600;color:${t.typ==='einnahme'?'var(--green)':'var(--red)'}">${t.typ==='einnahme'?'+':'−'} € ${fmtM(t.betrag)}</td></tr>`;}).join('')}</tbody></table>`;}
   else tEl.innerHTML='<div class="empty"><div class="empty-icon">💸</div><p>Noch keine Transaktionen</p></div>';
+
+  renderPortfolioChart();
+}
+
+// ====== PORTFOLIO-ENTWICKLUNG (Kumulierter Cashflow, 12 Monate) ======
+function renderPortfolioChart() {
+  const el = document.getElementById('dash-portfolio-chart');
+  if(!el) return;
+  const now = new Date();
+  const months = [];
+  for(let i=11;i>=0;i--){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    months.push({ y:d.getFullYear(), m:d.getMonth(), label:d.toLocaleDateString('de-DE',{month:'short'}) });
+  }
+  const idxOf = (dStr)=>{ const d=new Date(dStr); for(let i=0;i<12;i++){ if(d.getFullYear()===months[i].y && d.getMonth()===months[i].m) return i; } return -1; };
+  const net = months.map(()=>0);
+  data.einnahmen.forEach(e=>{ const i=idxOf(e.datum); if(i>=0) net[i]+=parseFloat(e.betrag)||0; });
+  data.kosten.forEach(k=>{ const i=idxOf(k.datum); if(i>=0) net[i]-=parseFloat(k.betrag)||0; });
+
+  if(data.einnahmen.length===0 && data.kosten.length===0){
+    el.innerHTML='<div class="empty"><div class="empty-icon">📈</div><p>Noch keine Daten</p></div>';
+    return;
+  }
+
+  let run=0; const cum = net.map(v=>run+=v);
+  const W=1000, H=300, padL=12, padR=12, padT=30, padB=30;
+  const innerW=W-padL-padR, innerH=H-padT-padB;
+  const maxV=Math.max(...cum,0), minV=Math.min(...cum,0);
+  const range=(maxV-minV)||1;
+  const x=i=>padL + innerW*(i/11);
+  const y=v=>padT + innerH*(1-((v-minV)/range));
+  const pts=cum.map((v,i)=>[x(i),y(v)]);
+  const line=pts.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=line+` L ${x(11).toFixed(1)} ${(padT+innerH).toFixed(1)} L ${x(0).toFixed(1)} ${(padT+innerH).toFixed(1)} Z`;
+  const dots=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="var(--green)" stroke="var(--bg2)" stroke-width="2"/>`).join('');
+  const labels=months.map((mo,i)=> i%2===0 ? `<text x="${x(i).toFixed(1)}" y="${H-9}" fill="var(--muted)" font-size="14" text-anchor="middle">${mo.label}</text>` : '').join('');
+  const final=cum[11]||0;
+  el.innerHTML=`
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;height:auto;overflow:visible;">
+      <defs><linearGradient id="pfGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--green)" stop-opacity="0.30"/>
+        <stop offset="100%" stop-color="var(--green)" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path d="${area}" fill="url(#pfGrad)"/>
+      <path d="${line}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}
+      <text x="${padL}" y="20" fill="var(--muted)" font-size="15">€ ${fmtM(maxV)}</text>
+      ${labels}
+    </svg>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:0 4px;">
+      <span style="font-size:12px;color:var(--muted);">Kumulierter Cashflow — letzte 12 Monate</span>
+      <span style="font-size:13px;font-weight:600;color:${final>=0?'var(--green)':'var(--red)'};">${final>=0?'+':'−'} € ${fmtM(Math.abs(final))}</span>
+    </div>`;
+}
+
+// ====== TERMINKALENDER ======
+function openTerminkalender() {
+  const termine=[];
+  data.kredite.forEach(k=>{
+    if(k.zinsbindung){
+      const w=getRefinanzWarning(k.zinsbindung);
+      termine.push({
+        datum:new Date(k.zinsbindung),
+        titel:'Zinsbindung läuft ab',
+        sub:(k.name||'Darlehen')+(k.bank?' · '+k.bank:''),
+        color:w?w.color:'var(--teal)',
+        badge:w?w.label:fmtDate(k.zinsbindung)
+      });
+    }
+  });
+  termine.sort((a,b)=>a.datum-b.datum);
+  const el=document.getElementById('termin-liste');
+  if(termine.length===0){
+    el.innerHTML='<div class="empty" style="padding:24px;"><div class="empty-icon">📅</div><p>Keine anstehenden Termine</p></div>';
+  } else {
+    el.innerHTML=termine.map(t=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg3);border:1px solid var(--line);border-left:3px solid ${t.color};border-radius:8px;margin-bottom:8px;">
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--text);">${t.titel}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">${t.sub}</div></div>
+      <div style="text-align:right;"><div style="font-size:12px;color:var(--text);">${fmtDate(t.datum)}</div><div style="font-size:11px;font-weight:600;color:${t.color};margin-top:2px;">${t.badge}</div></div>
+    </div>`).join('');
+  }
+  document.getElementById('overlay-terminkalender').classList.add('open');
 }
 
 // ====== IMMOBILIEN ======
@@ -3211,7 +3311,7 @@ function renderNotizen(){
   }
 
   if (data.notizen.length === 0) {
-    el.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📁</div><h4>Noch keine Dokumente</h4></div>';
+    el.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📁</div><h4>Noch keine Notizen</h4></div>';
     return;
   }
   if (liste.length === 0) {
